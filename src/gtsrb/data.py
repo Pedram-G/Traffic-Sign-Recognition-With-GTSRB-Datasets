@@ -70,17 +70,46 @@ def download_dataset(data_dir: Path) -> Path:
     return root
 
 
-def _load_image(path: Path) -> np.ndarray:
+def _load_image(path: Path, image_size: int = IMAGE_SIZE) -> np.ndarray:
     with Image.open(path) as img:
-        resized = img.convert("RGB").resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
+        resized = img.convert("RGB").resize((image_size, image_size), Image.BILINEAR)
         return np.asarray(resized, dtype=np.uint8)
 
 
-def load_official_train(root: Path) -> tuple[np.ndarray, np.ndarray]:
+def track_id_from_filename(filename: str, class_id: int) -> int:
+    """Parse the video-track ID encoded in an official training filename.
+
+    Official training files are named ``<track>_<frame>.ppm`` within each
+    class folder (e.g. ``00007_00012.ppm`` is frame 12 of track 7), and every
+    track contains 30 frames (one track has 29). The returned group ID is
+    globally unique across classes.
+    """
+    track = int(Path(filename).stem.split("_")[0])
+    return class_id * 100_000 + track
+
+
+def load_official_train(
+    root: Path, image_size: int = IMAGE_SIZE
+) -> tuple[np.ndarray, np.ndarray]:
     """Load the official training set (39,209 images, folder = class ID)."""
+    x, y, _ = load_official_train_with_groups(root, image_size=image_size)
+    return x, y
+
+
+def load_official_train_with_groups(
+    root: Path, image_size: int = IMAGE_SIZE
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Load official training images with labels and video-track group IDs.
+
+    Returns ``(x, y, groups)`` where ``groups[i]`` identifies the video
+    track image ``i`` came from (1,307 tracks of 30 frames each). Use the
+    groups with :func:`track_aware_split` so near-duplicate frames of the
+    same physical sign never appear on both sides of the split.
+    """
     images_dir = root / "Final_Training" / "Images"
     paths: list[Path] = []
     labels: list[int] = []
+    groups: list[int] = []
     for class_id in range(NUM_CLASSES):
         class_dir = images_dir / f"{class_id:05d}"
         class_paths = sorted(class_dir.glob("*.ppm"))
@@ -88,12 +117,15 @@ def load_official_train(root: Path) -> tuple[np.ndarray, np.ndarray]:
             raise RuntimeError(f"No training images found in {class_dir}")
         paths.extend(class_paths)
         labels.extend([class_id] * len(class_paths))
-    x = np.stack([_load_image(p) for p in paths])
+        groups.extend(track_id_from_filename(p.name, class_id) for p in class_paths)
+    x = np.stack([_load_image(p, image_size) for p in paths])
     y = np.asarray(labels, dtype=np.int64)
-    return x, y
+    return x, y, np.asarray(groups, dtype=np.int64)
 
 
-def load_official_test(root: Path) -> tuple[np.ndarray, np.ndarray]:
+def load_official_test(
+    root: Path, image_size: int = IMAGE_SIZE
+) -> tuple[np.ndarray, np.ndarray]:
     """Load the official test set (12,630 images, labels from GT CSV)."""
     images_dir = root / "Final_Test" / "Images"
     gt_csv = images_dir / "GT-final_test.csv"
@@ -110,7 +142,7 @@ def load_official_test(root: Path) -> tuple[np.ndarray, np.ndarray]:
         for row in reader:
             paths.append(images_dir / row["Filename"])
             labels.append(int(row["ClassId"]))
-    x = np.stack([_load_image(p) for p in paths])
+    x = np.stack([_load_image(p, image_size) for p in paths])
     y = np.asarray(labels, dtype=np.int64)
     return x, y
 
@@ -142,6 +174,64 @@ def stratified_split(
     rng.shuffle(train_idx_arr)
     rng.shuffle(val_idx_arr)
     return x[train_idx_arr], y[train_idx_arr], x[val_idx_arr], y[val_idx_arr]
+
+
+def track_aware_split_indices(
+    y: np.ndarray,
+    groups: np.ndarray,
+    val_fraction: float = 0.10,
+    seed: int = SEED,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Train/validation indices with no video track on both sides.
+
+    Within each class, whole tracks are shuffled (seeded) and assigned to
+    validation until the per-class validation target is reached as closely
+    as whole 30-frame tracks allow, keeping the split approximately
+    stratified. This removes the near-duplicate-frame leakage of a random
+    split: frames of one physical sign are almost identical, so a random
+    split makes validation accuracy optimistic.
+    """
+    rng = np.random.default_rng(seed)
+    train_idx: list[np.ndarray] = []
+    val_idx: list[np.ndarray] = []
+    for class_id in np.unique(y):
+        class_mask = y == class_id
+        class_groups = np.unique(groups[class_mask])
+        rng.shuffle(class_groups)
+        target = round(int(class_mask.sum()) * val_fraction)
+        val_groups: list[int] = []
+        val_count = 0
+        for group in class_groups:
+            group_size = int((groups == group).sum())
+            # Add whole tracks while doing so moves the validation count
+            # closer to the per-class target (tracks are 30 frames, so the
+            # achieved fraction is approximate by construction).
+            if val_groups and abs(target - (val_count + group_size)) > abs(
+                target - val_count
+            ):
+                break
+            val_groups.append(int(group))
+            val_count += group_size
+        is_val = class_mask & np.isin(groups, val_groups)
+        val_idx.append(np.flatnonzero(is_val))
+        train_idx.append(np.flatnonzero(class_mask & ~is_val))
+    train_arr = np.concatenate(train_idx)
+    val_arr = np.concatenate(val_idx)
+    rng.shuffle(train_arr)
+    rng.shuffle(val_arr)
+    return train_arr, val_arr
+
+
+def track_aware_split(
+    x: np.ndarray,
+    y: np.ndarray,
+    groups: np.ndarray,
+    val_fraction: float = 0.10,
+    seed: int = SEED,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Track-aware train/validation split; see :func:`track_aware_split_indices`."""
+    train_idx, val_idx = track_aware_split_indices(y, groups, val_fraction, seed)
+    return x[train_idx], y[train_idx], x[val_idx], y[val_idx]
 
 
 def class_weights(y: np.ndarray) -> dict[int, float]:
