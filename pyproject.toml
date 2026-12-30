@@ -35,6 +35,8 @@ where = ["src"]
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+# Legacy notebook kept for reference; not part of the package.
+extend-exclude = ["*.ipynb", "notebooks"]
 
 [tool.ruff.lint]
 select = [
