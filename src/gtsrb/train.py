@@ -160,6 +160,7 @@ def train(
     image_size: int = IMAGE_SIZE,
     with_tta: bool = True,
     with_48_ablation: bool = True,
+    ablation_epochs: int | None = None,
 ) -> dict:
     results_dir.mkdir(parents=True, exist_ok=True)
     root = download_dataset(data_dir)
@@ -173,7 +174,7 @@ def train(
     )
 
     runs = [
-        _train_one_seed(
+        _train_or_load_seed(
             x_all,
             y_all,
             groups,
@@ -183,6 +184,7 @@ def train(
             epochs=epochs,
             batch_size=batch_size,
             image_size=image_size,
+            results_dir=results_dir,
         )
         for seed in seeds
     ]
@@ -251,7 +253,11 @@ def train(
 
     if with_48_ablation:
         multi_seed["ablation_48x48"] = _run_48_ablation(
-            root, groups, epochs=epochs, batch_size=batch_size
+            root,
+            groups,
+            epochs=ablation_epochs or epochs,
+            batch_size=batch_size,
+            results_dir=results_dir,
         )
 
     with (results_dir / "multi_seed_results.json").open("w") as fh:
@@ -337,14 +343,71 @@ def train(
     return results
 
 
+def _train_or_load_seed(
+    x_all,
+    y_all,
+    groups,
+    x_test,
+    y_test,
+    *,
+    seed,
+    epochs,
+    batch_size,
+    image_size,
+    results_dir,
+) -> dict:
+    """Train one seed, checkpointing to results/checkpoints for resumability.
+
+    Long CPU runs can be interrupted; a completed seed is reloaded from its
+    checkpoint (model, metrics, history, predictions) instead of retrained.
+    Checkpoints are local working files, not committed.
+    """
+    checkpoint_dir = results_dir / "checkpoints"
+    checkpoint_dir.mkdir(parents=True, exist_ok=True)
+    stem = checkpoint_dir / f"seed{seed}_{image_size}px_{epochs}ep"
+    meta_path = stem.with_suffix(".json")
+    if meta_path.exists() and stem.with_suffix(".keras").exists():
+        print(f"[seed {seed}] loading checkpoint {stem}")
+        meta = json.loads(meta_path.read_text())
+        run = dict(meta)
+        run["model"] = keras.models.load_model(stem.with_suffix(".keras"))
+        run["y_pred"] = np.load(stem.with_suffix(".npy"))
+        return run
+    run = _train_one_seed(
+        x_all,
+        y_all,
+        groups,
+        x_test,
+        y_test,
+        seed=seed,
+        epochs=epochs,
+        batch_size=batch_size,
+        image_size=image_size,
+    )
+    run["model"].save(stem.with_suffix(".keras"))
+    np.save(stem.with_suffix(".npy"), run["y_pred"])
+    meta = _public_run(run)
+    meta["history"] = {
+        k: [float(v) for v in vals] for k, vals in run["history"].items()
+    }
+    meta["report"] = run["report"]
+    meta_path.write_text(json.dumps(meta, indent=2))
+    return run
+
+
 def _run_48_ablation(
-    root: Path, groups: np.ndarray, *, epochs: int, batch_size: int
+    root: Path,
+    groups: np.ndarray,
+    *,
+    epochs: int,
+    batch_size: int,
+    results_dir: Path,
 ) -> dict:
     """One 48x48-input run (seed 42) as an ablation against 32x32."""
     x_all, y_all, groups48 = load_official_train_with_groups(root, image_size=48)
     x_test, y_test = load_official_test(root, image_size=48)
     assert np.array_equal(groups, groups48)
-    run = _train_one_seed(
+    run = _train_or_load_seed(
         x_all,
         y_all,
         groups48,
@@ -354,6 +417,7 @@ def _run_48_ablation(
         epochs=epochs,
         batch_size=batch_size,
         image_size=48,
+        results_dir=results_dir,
     )
     return _public_run(run)
 
@@ -450,6 +514,12 @@ def main() -> None:
     parser.add_argument("--image-size", type=int, default=IMAGE_SIZE)
     parser.add_argument("--no-tta", action="store_true")
     parser.add_argument("--no-48-ablation", action="store_true")
+    parser.add_argument(
+        "--ablation-epochs",
+        type=int,
+        default=None,
+        help="Epochs for the 48x48 ablation (default: same as --epochs)",
+    )
     args = parser.parse_args()
     train(
         args.data_dir,
@@ -460,6 +530,7 @@ def main() -> None:
         args.image_size,
         with_tta=not args.no_tta,
         with_48_ablation=not args.no_48_ablation,
+        ablation_epochs=args.ablation_epochs,
     )
 
 

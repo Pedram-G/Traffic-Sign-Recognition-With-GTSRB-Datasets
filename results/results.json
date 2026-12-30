@@ -1,31 +1,84 @@
 {
   "seed": 42,
+  "seeds": [
+    42,
+    1,
+    7
+  ],
   "dataset": {
     "official_train_images": 39209,
-    "train_partition": 35288,
-    "validation_partition": 3921,
+    "official_train_tracks": 1307,
+    "train_partition": 35219,
+    "validation_partition": 3990,
+    "validation_tracks": 133,
     "official_test_images": 12630,
-    "classes": 43
+    "classes": 43,
+    "split": "track-aware 90/10, split before augmentation"
   },
   "training": {
-    "epochs_run": 30,
-    "best_epoch": 30,
+    "epochs_run": 25,
+    "best_epoch": 23,
     "batch_size": 64,
-    "training_seconds": 3085.1,
-    "parameters": 310411
+    "training_seconds": 2631.1,
+    "parameters": 310411,
+    "image_size": 32
   },
   "validation": {
-    "loss": 0.3959,
-    "accuracy": 0.9985
+    "loss": 0.4111,
+    "accuracy": 0.9977
   },
   "test": {
-    "loss": 0.4556,
-    "accuracy": 0.9809,
-    "macro_f1": 0.9701,
-    "weighted_f1": 0.9809
+    "loss": 0.477,
+    "accuracy": 0.9771,
+    "macro_f1": 0.9654,
+    "weighted_f1": 0.9772
+  },
+  "multi_seed": {
+    "validation_accuracy": {
+      "mean": 0.9945,
+      "std": 0.0052
+    },
+    "test_accuracy": {
+      "mean": 0.9779,
+      "std": 0.004
+    },
+    "test_macro_f1": {
+      "mean": 0.9658,
+      "std": 0.0104
+    }
   },
   "environment": {
     "tensorflow": "2.22.1",
     "numpy": "2.3.5"
+  },
+  "tta_test_accuracy": {
+    "mean": 0.9794,
+    "std": 0.0038
+  },
+  "ablation_48x48": {
+    "seed": 42,
+    "image_size": 48,
+    "train_partition": 35219,
+    "validation_partition": 3990,
+    "validation_tracks": 133,
+    "epochs_run": 20,
+    "best_epoch": 19,
+    "training_seconds": 4651.9,
+    "parameters": 310411,
+    "validation": {
+      "loss": 0.4372,
+      "accuracy": 0.995
+    },
+    "test": {
+      "loss": 0.4611,
+      "accuracy": 0.9858,
+      "macro_f1": 0.9804,
+      "weighted_f1": 0.9859
+    }
+  },
+  "onnx": {
+    "file": "results/best_model.onnx",
+    "parity_sample_images": 64,
+    "max_abs_probability_diff": 5.364418029785156e-07
   }
 }
