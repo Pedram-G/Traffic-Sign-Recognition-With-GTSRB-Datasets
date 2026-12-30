@@ -1,0 +1,5 @@
+# TensorFlow 2.20-2.22 cannot import with NumPy 2.6, so cap NumPy.
+numpy>=1.26,<2.6
+matplotlib>=3.8
+Pillow>=10.0
+tensorflow>=2.16

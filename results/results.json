@@ -1,0 +1,31 @@
+{
+  "seed": 42,
+  "dataset": {
+    "official_train_images": 39209,
+    "train_partition": 35288,
+    "validation_partition": 3921,
+    "official_test_images": 12630,
+    "classes": 43
+  },
+  "training": {
+    "epochs_run": 30,
+    "best_epoch": 30,
+    "batch_size": 64,
+    "training_seconds": 3085.1,
+    "parameters": 310411
+  },
+  "validation": {
+    "loss": 0.3959,
+    "accuracy": 0.9985
+  },
+  "test": {
+    "loss": 0.4556,
+    "accuracy": 0.9809,
+    "macro_f1": 0.9701,
+    "weighted_f1": 0.9809
+  },
+  "environment": {
+    "tensorflow": "2.22.1",
+    "numpy": "2.3.5"
+  }
+}
