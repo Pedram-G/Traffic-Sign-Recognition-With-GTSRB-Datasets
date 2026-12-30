@@ -87,7 +87,7 @@ def plot_example_predictions(
 def plot_gradcam_examples(panels: list[dict], path: Path) -> None:
     """Grid of Grad-CAM overlays (green title = correct, red = failure)."""
     n = len(panels)
-    cols = 3
+    cols = 4
     rows = (n + cols - 1) // cols
     fig, axes = plt.subplots(rows, cols, figsize=(10, 3.4 * rows))
     for ax, panel in zip(np.ravel(axes), panels, strict=False):

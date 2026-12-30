@@ -154,13 +154,13 @@ def _public_run(run: dict) -> dict:
 def train(
     data_dir: Path = Path("data"),
     results_dir: Path = Path("results"),
-    epochs: int = 30,
+    epochs: int = 25,
     batch_size: int = 64,
     seeds: tuple[int, ...] = DEFAULT_SEEDS,
     image_size: int = IMAGE_SIZE,
     with_tta: bool = True,
     with_48_ablation: bool = True,
-    ablation_epochs: int | None = None,
+    ablation_epochs: int | None = 20,
 ) -> dict:
     results_dir.mkdir(parents=True, exist_ok=True)
     root = download_dataset(data_dir)
@@ -329,11 +329,18 @@ def train(
         json.dump(results, fh, indent=2)
     with (results_dir / "results.csv").open("w", newline="") as fh:
         writer = csv.writer(fh)
-        writer.writerow(["split", "loss", "accuracy"])
+        writer.writerow(["seed", "split", "loss", "accuracy"])
         writer.writerow(
-            ["validation", best["validation"]["loss"], best["validation"]["accuracy"]]
+            [
+                best["seed"],
+                "validation",
+                best["validation"]["loss"],
+                best["validation"]["accuracy"],
+            ]
         )
-        writer.writerow(["test", best["test"]["loss"], best["test"]["accuracy"]])
+        writer.writerow(
+            [best["seed"], "test", best["test"]["loss"], best["test"]["accuracy"]]
+        )
 
     _export_onnx_and_check_parity(model, x_test[:64], results_dir, results)
     with (results_dir / "results.json").open("w") as fh:
@@ -502,7 +509,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
-    parser.add_argument("--epochs", type=int, default=30)
+    parser.add_argument(
+        "--epochs",
+        type=int,
+        default=25,
+        help="Epochs per seed (default: 25, as in the reported results)",
+    )
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument(
         "--seeds",
@@ -517,8 +529,8 @@ def main() -> None:
     parser.add_argument(
         "--ablation-epochs",
         type=int,
-        default=None,
-        help="Epochs for the 48x48 ablation (default: same as --epochs)",
+        default=20,
+        help="Epochs for the 48x48 ablation (default: 20, as reported)",
     )
     args = parser.parse_args()
     train(

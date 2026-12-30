@@ -1,13 +1,17 @@
 # Traffic Sign Recognition on GTSRB
 
+[![CI](https://github.com/Pedram-G/traffic-sign-recognition-gtsrb/actions/workflows/ci.yml/badge.svg)](https://github.com/Pedram-G/traffic-sign-recognition-gtsrb/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 A convolutional neural network that classifies German traffic signs into the
 43 classes of the [German Traffic Sign Recognition Benchmark
 (GTSRB)](https://benchmark.ini.rub.de/gtsrb_news.html), trained and evaluated
 under a leakage-free protocol: the data is split **before** any augmentation,
-augmentation happens on the fly on the training partition only, and the model
-is evaluated exactly once on the official test set.
+augmentation happens on the fly on the training partition only, and the
+official test set is never used for training or model selection.
 
-**Official test accuracy: 97.79% ± 0.40%** (mean ± std over 3 seeds,
+**Official test accuracy: 97.79% ± 0.40%** (mean ± sample std over 3 seeds,
 12,630 images, never used for training or model selection; 97.94% ± 0.38%
 with test-time augmentation). A single 48×48-input ablation run reached
 98.58% — see Results.
@@ -36,7 +40,7 @@ This version fixes each point:
 | Augmentation before splitting (leakage) | Split first (track-aware, see Method); augmentation on the fly inside the model, training partition only, never written to disk |
 | Augmentation for one class, unseeded | Same seeded augmentation for every training image (rotation/translation/zoom/contrast; no flips — signs are directional) |
 | Unseeded, unstratified split | Track-aware ~90/10 train/validation split (whole video tracks), fixed seeds |
-| No test evaluation | Single final evaluation on the official 12,630-image test set, with confusion matrix and per-class precision/recall/F1 |
+| No test evaluation | Evaluation on the official 12,630-image test set (never used for training or model selection), with confusion matrix and per-class precision/recall/F1 |
 | Colab/Drive paths | Installable package; dataset downloaded by script with SHA-256 verification, never committed |
 | Class imbalance ignored | Inverse-frequency class weights (GTSRB classes differ ~10:1) |
 | Results as screenshots | Machine-readable `results/results.json`, CSV tables and figures |
@@ -79,7 +83,7 @@ the original paper (see References).
   track-aware split; the shipped model is the seed with the best
   *validation* accuracy (seed 42), never selected on test.
 - **Evaluation:** one pass over the official test set per seed; metrics are
-  reported as mean ± std. Deterministic test-time augmentation (8 views:
+  reported as mean ± sample std over the 3 seeds. Deterministic test-time augmentation (8 views:
   ±2 px shifts, brightness ×0.9/×1.1, centre zoom; no flips) and a
   48×48-input ablation (seed 42, 20 epochs) are reported separately.
 
@@ -130,6 +134,8 @@ triangle — exactly the detail 32×32 inputs discard, consistent with the
 (30 of 60 test images missed, precision 1.000): the model only predicts
 the class when certain, reflecting its tiny training support
 (240 images, 8 tracks).
+
+![Example predictions](results/example_predictions.png)
 
 ![Training history](results/training_history.png)
 

@@ -5,7 +5,20 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gtsrb-traffic-sign-recognition"
 version = "1.1.0"
-description = "Leakage-free CNN traffic-sign recognition on the official GTSRB benchmark: split before augmentation, on-the-fly augmentation, single evaluation on the official test set."
+description = "Leakage-free CNN traffic-sign recognition on the official GTSRB benchmark: track-aware split before augmentation, on-the-fly augmentation, official test set never used for training or model selection."
+authors = [{ name = "Pedram Ghiasvand" }]
+keywords = ["gtsrb", "traffic-sign-recognition", "cnn", "tensorflow", "keras", "data-leakage", "grad-cam", "onnx", "reproducibility"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -17,6 +30,11 @@ dependencies = [
     "Pillow>=10.0",
     "tensorflow>=2.16",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Pedram-G/traffic-sign-recognition-gtsrb"
+Repository = "https://github.com/Pedram-G/traffic-sign-recognition-gtsrb"
+Issues = "https://github.com/Pedram-G/traffic-sign-recognition-gtsrb/issues"
 
 [project.optional-dependencies]
 dev = [
@@ -43,7 +61,7 @@ where = ["src"]
 [tool.ruff]
 target-version = "py312"
 line-length = 88
-# Legacy notebook kept for reference; not part of the package.
+# Notebooks are not part of the package and are not linted.
 extend-exclude = ["*.ipynb", "notebooks"]
 
 [tool.ruff.lint]

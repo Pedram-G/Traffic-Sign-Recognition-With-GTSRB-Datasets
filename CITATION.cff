@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Traffic Sign Recognition on GTSRB"
+version: 1.1.0
+date-released: 2026-12-30
+authors:
+  - family-names: Ghiasvand
+    given-names: Pedram
+repository-code: "https://github.com/Pedram-G/traffic-sign-recognition-gtsrb"
+license: MIT
+abstract: >-
+  Leakage-free CNN traffic-sign recognition on the official GTSRB
+  benchmark: track-aware split before augmentation, on-the-fly
+  augmentation, multi-seed evaluation (97.79% +/- 0.40% official test
+  accuracy over 3 seeds), test-time augmentation, Grad-CAM error
+  analysis, ONNX export and a local Gradio demo. The official test set
+  is never used for training or model selection.
+keywords:
+  - gtsrb
+  - traffic-sign-recognition
+  - cnn
+  - data-leakage
+  - grad-cam
+  - onnx
+  - reproducibility
