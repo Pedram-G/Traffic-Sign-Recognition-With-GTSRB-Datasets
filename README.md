@@ -12,8 +12,8 @@ training or model selection).
 
 ## Why this rewrite: the original notebook leaked data
 
-The original notebook (`02-Implementation/TrafficSignRecognition_GTSRB.ipynb`,
-kept for provenance) reported **98.26% validation accuracy**, but that number
+The original notebook (superseded by this package; still available in the
+git history) reported **98.26% validation accuracy**, but that number
 is not defensible:
 
 - Augmented copies of class-5 images were generated and **saved into the
@@ -120,8 +120,6 @@ src/gtsrb/
   predict.py    single-image prediction CLI
 tests/          split-integrity, augmentation, model and metric tests
 results/        results.json/csv, per-class metrics, figures, trained model
-02-Implementation/  original notebook, kept for provenance (superseded; see above)
-01-Reference Paper/ reference paper PDF from the original project
 ```
 
 ## Limitations
