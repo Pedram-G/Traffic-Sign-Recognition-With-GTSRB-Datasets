@@ -1,14 +1,20 @@
 # Traffic Sign Recognition on GTSRB
 
+[![CI](https://github.com/Pedram-G/traffic-sign-recognition-gtsrb/actions/workflows/ci.yml/badge.svg)](https://github.com/Pedram-G/traffic-sign-recognition-gtsrb/actions/workflows/ci.yml)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 A convolutional neural network that classifies German traffic signs into the
 43 classes of the [German Traffic Sign Recognition Benchmark
 (GTSRB)](https://benchmark.ini.rub.de/gtsrb_news.html), trained and evaluated
 under a leakage-free protocol: the data is split **before** any augmentation,
-augmentation happens on the fly on the training partition only, and the model
-is evaluated exactly once on the official test set.
+augmentation happens on the fly on the training partition only, and the
+official test set is never used for training or model selection.
 
-**Official test accuracy: 98.09%** (12,630 images, never used for
-training or model selection).
+**Official test accuracy: 97.79% ± 0.40%** (mean ± sample std over 3 seeds,
+12,630 images, never used for training or model selection; 97.94% ± 0.38%
+with test-time augmentation). A single 48×48-input ablation run reached
+98.58% — see Results.
 
 ## Why this rewrite: the original notebook leaked data
 
@@ -31,10 +37,10 @@ This version fixes each point:
 
 | Issue | Fix |
 |---|---|
-| Augmentation before splitting (leakage) | Split first (stratified, seed 42); augmentation on the fly inside the model, training partition only, never written to disk |
+| Augmentation before splitting (leakage) | Split first (track-aware, see Method); augmentation on the fly inside the model, training partition only, never written to disk |
 | Augmentation for one class, unseeded | Same seeded augmentation for every training image (rotation/translation/zoom/contrast; no flips — signs are directional) |
-| Unseeded, unstratified split | Stratified 90/10 train/validation split of the official training set, fixed seed |
-| No test evaluation | Single final evaluation on the official 12,630-image test set, with confusion matrix and per-class precision/recall/F1 |
+| Unseeded, unstratified split | Track-aware ~90/10 train/validation split (whole video tracks), fixed seeds |
+| No test evaluation | Evaluation on the official 12,630-image test set (never used for training or model selection), with confusion matrix and per-class precision/recall/F1 |
 | Colab/Drive paths | Installable package; dataset downloaded by script with SHA-256 verification, never committed |
 | Class imbalance ignored | Inverse-frequency class weights (GTSRB classes differ ~10:1) |
 | Results as screenshots | Machine-readable `results/results.json`, CSV tables and figures |
@@ -55,8 +61,14 @@ the original paper (see References).
 
 ## Method
 
-- **Split:** stratified 90/10 split of the official training set
-  (35,288 train / 3,921 validation), seed 42, before any augmentation.
+- **Split:** track-aware ~90/10 split of the official training set
+  (35,219 train / 3,990 validation; 133 of 1,307 video tracks held out),
+  before any augmentation. Official training filenames encode the track
+  (`<track>_<frame>.ppm`, 30 frames per track), and whole tracks are
+  assigned to one side only, so near-duplicate frames of the same physical
+  sign cannot straddle the split — the remaining leakage channel of a
+  random split. Per-class track counts make the achieved fraction
+  approximate (10.2% validation overall).
 - **Augmentation (training only, on the fly):** random rotation (±~15°),
   translation (±10%), zoom (±10%) and contrast (±10%) via Keras preprocessing
   layers inside the model; inactive at validation/test/prediction time.
@@ -65,24 +77,65 @@ the original paper (see References).
   128-unit dense layer and a 43-way softmax — 310,411 parameters.
 - **Training:** Adam (lr 1e-3, reduce-on-plateau), label smoothing 0.05,
   inverse-frequency class weights, batch size 64, early stopping on
-  validation loss (patience 6, best weights restored), max 30 epochs.
-- **Evaluation:** one pass over the official test set; per-class metrics and
-  the confusion matrix are saved under `results/`.
+  validation loss (patience 6, best weights restored), 25 epochs
+  (reduced from 30 in v1.0.0 for CPU time across seeds; validation had
+  plateaued). Repeated for seeds 42, 1 and 7, each with its own
+  track-aware split; the shipped model is the seed with the best
+  *validation* accuracy (seed 42), never selected on test.
+- **Evaluation:** one pass over the official test set per seed; metrics are
+  reported as mean ± sample std over the 3 seeds. Deterministic test-time augmentation (8 views:
+  ±2 px shifts, brightness ×0.9/×1.1, centre zoom; no flips) and a
+  48×48-input ablation (seed 42, 20 epochs) are reported separately.
 
 ## Results
 
-| Split | Images | Loss | Accuracy |
-|---|---:|---:|---:|
-| Validation (from official train) | 3,921 | 0.3959 | 99.85% |
-| **Official test** | **12,630** | **0.4556** | **98.09%** |
+| Configuration | Validation accuracy | Official test accuracy |
+|---|---:|---:|
+| 32×32, 3 seeds (42/1/7), track-aware split | 99.45% ± 0.52% | **97.79% ± 0.40%** |
+| 32×32 + test-time augmentation (8 views) | — | 97.94% ± 0.38% |
+| 48×48 ablation (seed 42 only, 20 epochs) | 99.50% | 98.58% |
+| v1.0.0 for comparison (random split, 30 epochs, seed 42) | 99.85% | 98.09% |
 
-Macro F1 on the test set: 0.9701; weighted F1: 0.9809.
-Training ran 30 epochs (best: 30) in 51 minutes on CPU.
-Full numbers: [`results/results.json`](results/results.json),
+Per-seed test accuracies: 97.71% (seed 42, shipped model), 98.23%
+(seed 1), 97.44% (seed 7); macro F1 0.9658 ± 0.0104. TTA helped every
+seed (+0.03 to +0.25 points). The 48×48 run is a single seed with fewer
+epochs, so it is reported as an ablation, not the headline — but the
++0.8-point gap over the 32×32 mean suggests input resolution, not
+architecture, is the current bottleneck, and a multi-seed 48×48 run is
+the natural next step. Note the track-aware validation accuracy
+(99.45%) is only slightly below the random-split figure (99.85%):
+near-duplicate frames were inflating validation, but GTSRB signs are
+similar enough across tracks that the effect is small; the honest
+internal estimate is now the track-aware one.
+
+Training took ~44 minutes per 32×32 seed and ~78 minutes for the 48×48
+run on CPU. Full numbers: [`results/results.json`](results/results.json),
+[`results/multi_seed_results.json`](results/multi_seed_results.json),
 [`results/per_class_metrics.csv`](results/per_class_metrics.csv),
 [`results/classification_report.json`](results/classification_report.json).
 
-Weakest classes on the test set: Pedestrians (class 27, F1 0.819, recall 0.717), Beware of ice/snow (class 30, F1 0.865) and Bicycles crossing (class 29, F1 0.874, precision 0.776) — mostly small-support warning signs that resemble each other.
+Weakest classes of the shipped model on the test set: Pedestrians
+(class 27, F1 0.667, recall 0.500 on only 60 images), Beware of ice/snow
+(class 30, F1 0.752) and Double curve (class 21, F1 0.821) — small-support
+warning signs that resemble each other.
+
+## Error analysis (Grad-CAM)
+
+![Grad-CAM examples](results/gradcam_examples.png)
+
+Grad-CAM overlays for correct predictions and weakest-class failures
+(example record: [`results/gradcam_examples.json`](results/gradcam_examples.json)).
+Correct predictions concentrate on the sign pictogram. The failures are
+confusions between visually similar triangular warning signs:
+Pedestrians → Beware of ice/snow and Beware of ice/snow → Slippery road,
+where the discriminating detail is a small pictogram inside the same red
+triangle — exactly the detail 32×32 inputs discard, consistent with the
+48×48 ablation gain. Pedestrians recall is the standout weakness
+(30 of 60 test images missed, precision 1.000): the model only predicts
+the class when certain, reflecting its tiny training support
+(240 images, 8 tracks).
+
+![Example predictions](results/example_predictions.png)
 
 ![Training history](results/training_history.png)
 
@@ -94,17 +147,27 @@ Weakest classes on the test set: Pedestrians (class 27, F1 0.819, recall 0.717),
 python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 gtsrb-download   # official GTSRB archives + SHA-256 verification (~365 MB)
-gtsrb-train      # train, evaluate on the official test set, write results/
+gtsrb-train --epochs 25 --ablation-epochs 20   # 3 seeds + TTA + 48x48 ablation
 pytest -q        # synthetic-data tests; no dataset needed
 ruff check . && ruff format --check .
 ```
 
-Predict a single image with the trained model:
+Predict a single image with the trained model (Keras or ONNX):
 
 ```bash
 gtsrb-predict path/to/sign.png
-# 1. class 14: Stop (99.12%)
-# ...
+gtsrb-predict-onnx path/to/sign.png        # needs the onnx extra
+gtsrb-predict-onnx --export                # regenerate results/best_model.onnx
+```
+
+The shipped ONNX model (`results/best_model.onnx`, 1.2 MB) matches the
+Keras model to a max probability difference of 5.4e-07 on a 64-image
+sample. A minimal local Gradio demo (upload an image, top-5 predictions,
+ONNX inference) is in `app.py`:
+
+```bash
+pip install -e ".[onnx,demo]"
+python app.py
 ```
 
 ## Project layout
@@ -112,29 +175,34 @@ gtsrb-predict path/to/sign.png
 ```text
 src/gtsrb/
   classes.py    43 sign names in official class-ID order
-  data.py       download (SHA-256 verified), load, stratified split, class weights
+  data.py       download (SHA-256 verified), load, track-aware split, class weights
   model.py      CNN with training-only on-the-fly augmentation
-  train.py      training protocol + single official-test evaluation
+  train.py      multi-seed training, TTA, 48x48 ablation, ONNX export
   evaluate.py   confusion matrix and per-class report (NumPy only)
-  plotting.py   training-history, confusion-matrix and example figures
+  tta.py        deterministic test-time augmentation views
+  gradcam.py    Grad-CAM explanations for error analysis
+  onnx_export.py  ONNX export + inference CLI
+  plotting.py   training-history, confusion-matrix, Grad-CAM figures
   predict.py    single-image prediction CLI
-tests/          split-integrity, augmentation, model and metric tests
-results/        results.json/csv, per-class metrics, figures, trained model
+app.py          local Gradio demo (ONNX inference)
+tests/          split-integrity, augmentation, TTA, Grad-CAM, ONNX tests
+results/        results.json/csv, multi-seed tables, figures, Keras+ONNX models
 ```
 
 ## Limitations
 
-- Validation accuracy (99.85%) is optimistic relative to the official test
-  set (98.09%): GTSRB training images come from video tracks, so a random
-  split puts near-duplicate frames of the same physical sign on both sides.
-  That is why the headline number is the official test accuracy, whose
-  images come from separate tracks. A track-aware validation split would be
-  a stricter internal estimate.
-- A single train/validation split and a single seed; no cross-validation or
-  seed variance is reported.
-- 32×32 inputs discard detail that larger inputs (e.g. 48×48) would keep;
-  published GTSRB systems with bigger inputs, ensembles or test-time
-  augmentation reach higher accuracy.
+- Validation is now track-aware, so near-duplicate frames no longer leak
+  across the split; validation accuracy (99.45% ± 0.52%) still exceeds
+  test accuracy (97.79% ± 0.40%), reflecting distribution shift between
+  the official train and test tracks rather than split leakage.
+- Three seeds quantify run-to-run variance (test std 0.40 points) but
+  this is not cross-validation; each seed uses its own track-aware split.
+- The 48×48 result is a single seed at 20 epochs. It beats every 32×32
+  seed, but a multi-seed 48×48 evaluation is needed before adopting it
+  as the headline configuration.
+- 25 epochs (20 for the ablation) instead of 30 in v1.0.0, for CPU time
+  across seeds; best epochs were 23-25, so a small gain from longer
+  training cannot be ruled out.
 - No hyperparameter search was performed; the architecture is a solid,
   conventional baseline rather than a tuned optimum.
 - GTSRB signs are German and mostly centred in the frame; performance does

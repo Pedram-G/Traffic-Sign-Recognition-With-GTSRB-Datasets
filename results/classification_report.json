@@ -1,14 +1,14 @@
 {
-  "accuracy": 0.9809,
+  "accuracy": 0.9771,
   "macro_avg": {
-    "precision": 0.9711,
-    "recall": 0.9724,
-    "f1": 0.9701
+    "precision": 0.9687,
+    "recall": 0.9678,
+    "f1": 0.9654
   },
   "weighted_avg": {
-    "precision": 0.982,
-    "recall": 0.9809,
-    "f1": 0.9809
+    "precision": 0.979,
+    "recall": 0.9771,
+    "f1": 0.9772
   },
   "per_class": [
     {
@@ -22,57 +22,57 @@
     {
       "class_id": 1,
       "class_name": "Speed limit (30 km/h)",
-      "precision": 0.9931,
-      "recall": 0.9972,
-      "f1": 0.9951,
+      "precision": 0.9917,
+      "recall": 1.0,
+      "f1": 0.9959,
       "support": 720
     },
     {
       "class_id": 2,
       "class_name": "Speed limit (50 km/h)",
-      "precision": 0.9947,
-      "recall": 0.9973,
+      "precision": 0.9973,
+      "recall": 0.9947,
       "f1": 0.996,
       "support": 750
     },
     {
       "class_id": 3,
       "class_name": "Speed limit (60 km/h)",
-      "precision": 0.9977,
-      "recall": 0.9644,
-      "f1": 0.9808,
+      "precision": 1.0,
+      "recall": 0.9378,
+      "f1": 0.9679,
       "support": 450
     },
     {
       "class_id": 4,
       "class_name": "Speed limit (70 km/h)",
       "precision": 1.0,
-      "recall": 0.9924,
-      "f1": 0.9962,
+      "recall": 0.9909,
+      "f1": 0.9954,
       "support": 660
     },
     {
       "class_id": 5,
       "class_name": "Speed limit (80 km/h)",
-      "precision": 0.9646,
-      "recall": 0.9952,
-      "f1": 0.9797,
+      "precision": 0.9586,
+      "recall": 0.9921,
+      "f1": 0.975,
       "support": 630
     },
     {
       "class_id": 6,
       "class_name": "End of speed limit (80 km/h)",
       "precision": 1.0,
-      "recall": 1.0,
-      "f1": 1.0,
+      "recall": 0.9667,
+      "f1": 0.9831,
       "support": 150
     },
     {
       "class_id": 7,
       "class_name": "Speed limit (100 km/h)",
-      "precision": 1.0,
-      "recall": 0.9822,
-      "f1": 0.991,
+      "precision": 0.989,
+      "recall": 0.9978,
+      "f1": 0.9934,
       "support": 450
     },
     {
@@ -86,9 +86,9 @@
     {
       "class_id": 9,
       "class_name": "No passing",
-      "precision": 0.9979,
+      "precision": 1.0,
       "recall": 1.0,
-      "f1": 0.999,
+      "f1": 1.0,
       "support": 480
     },
     {
@@ -102,25 +102,25 @@
     {
       "class_id": 11,
       "class_name": "Right-of-way at the next intersection",
-      "precision": 0.9928,
-      "recall": 0.9833,
-      "f1": 0.988,
+      "precision": 1.0,
+      "recall": 0.9476,
+      "f1": 0.9731,
       "support": 420
     },
     {
       "class_id": 12,
       "class_name": "Priority road",
-      "precision": 0.9449,
-      "recall": 0.9449,
-      "f1": 0.9449,
+      "precision": 0.9544,
+      "recall": 0.9101,
+      "f1": 0.9318,
       "support": 690
     },
     {
       "class_id": 13,
       "class_name": "Yield",
-      "precision": 0.96,
-      "recall": 1.0,
-      "f1": 0.9796,
+      "precision": 0.9385,
+      "recall": 0.9958,
+      "f1": 0.9663,
       "support": 720
     },
     {
@@ -159,8 +159,8 @@
       "class_id": 18,
       "class_name": "General caution",
       "precision": 1.0,
-      "recall": 0.9462,
-      "f1": 0.9723,
+      "recall": 0.9359,
+      "f1": 0.9669,
       "support": 390
     },
     {
@@ -174,97 +174,97 @@
     {
       "class_id": 20,
       "class_name": "Dangerous curve to the right",
-      "precision": 0.8182,
+      "precision": 0.989,
       "recall": 1.0,
-      "f1": 0.9,
+      "f1": 0.9945,
       "support": 90
     },
     {
       "class_id": 21,
       "class_name": "Double curve",
-      "precision": 0.8913,
-      "recall": 0.9111,
-      "f1": 0.9011,
+      "precision": 0.78,
+      "recall": 0.8667,
+      "f1": 0.8211,
       "support": 90
     },
     {
       "class_id": 22,
       "class_name": "Bumpy road",
-      "precision": 1.0,
-      "recall": 0.9417,
-      "f1": 0.97,
+      "precision": 0.9917,
+      "recall": 0.9917,
+      "f1": 0.9917,
       "support": 120
     },
     {
       "class_id": 23,
       "class_name": "Slippery road",
-      "precision": 0.9146,
+      "precision": 0.8287,
       "recall": 1.0,
-      "f1": 0.9554,
+      "f1": 0.9063,
       "support": 150
     },
     {
       "class_id": 24,
       "class_name": "Road narrows on the right",
-      "precision": 0.978,
-      "recall": 0.9889,
-      "f1": 0.9834,
+      "precision": 0.967,
+      "recall": 0.9778,
+      "f1": 0.9724,
       "support": 90
     },
     {
       "class_id": 25,
       "class_name": "Road work",
-      "precision": 0.9612,
-      "recall": 0.9812,
-      "f1": 0.9711,
+      "precision": 0.9958,
+      "recall": 0.9896,
+      "f1": 0.9927,
       "support": 480
     },
     {
       "class_id": 26,
       "class_name": "Traffic signals",
-      "precision": 0.9563,
-      "recall": 0.9722,
-      "f1": 0.9642,
+      "precision": 0.9727,
+      "recall": 0.9889,
+      "f1": 0.9807,
       "support": 180
     },
     {
       "class_id": 27,
       "class_name": "Pedestrians",
-      "precision": 0.9556,
-      "recall": 0.7167,
-      "f1": 0.819,
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6667,
       "support": 60
     },
     {
       "class_id": 28,
       "class_name": "Children crossing",
-      "precision": 0.9932,
-      "recall": 0.9733,
-      "f1": 0.9832,
+      "precision": 1.0,
+      "recall": 0.9933,
+      "f1": 0.9967,
       "support": 150
     },
     {
       "class_id": 29,
       "class_name": "Bicycles crossing",
-      "precision": 0.7759,
+      "precision": 0.9677,
       "recall": 1.0,
-      "f1": 0.8738,
+      "f1": 0.9836,
       "support": 90
     },
     {
       "class_id": 30,
       "class_name": "Beware of ice/snow",
-      "precision": 0.9593,
-      "recall": 0.7867,
-      "f1": 0.8645,
+      "precision": 0.7035,
+      "recall": 0.8067,
+      "f1": 0.7516,
       "support": 150
     },
     {
       "class_id": 31,
       "class_name": "Wild animals crossing",
-      "precision": 0.9925,
-      "recall": 0.9852,
-      "f1": 0.9888,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
       "support": 270
     },
     {
@@ -278,25 +278,25 @@
     {
       "class_id": 33,
       "class_name": "Turn right ahead",
-      "precision": 0.9952,
+      "precision": 0.9858,
       "recall": 0.9905,
-      "f1": 0.9928,
+      "f1": 0.9881,
       "support": 210
     },
     {
       "class_id": 34,
       "class_name": "Turn left ahead",
-      "precision": 1.0,
+      "precision": 0.9917,
       "recall": 1.0,
-      "f1": 1.0,
+      "f1": 0.9959,
       "support": 120
     },
     {
       "class_id": 35,
       "class_name": "Ahead only",
       "precision": 1.0,
-      "recall": 0.9974,
-      "f1": 0.9987,
+      "recall": 0.9846,
+      "f1": 0.9922,
       "support": 390
     },
     {
@@ -318,41 +318,41 @@
     {
       "class_id": 38,
       "class_name": "Keep right",
-      "precision": 0.9985,
-      "recall": 0.9942,
-      "f1": 0.9964,
+      "precision": 0.9871,
+      "recall": 0.9986,
+      "f1": 0.9928,
       "support": 690
     },
     {
       "class_id": 39,
       "class_name": "Keep left",
-      "precision": 0.978,
-      "recall": 0.9889,
-      "f1": 0.9834,
+      "precision": 0.9888,
+      "recall": 0.9778,
+      "f1": 0.9832,
       "support": 90
     },
     {
       "class_id": 40,
       "class_name": "Roundabout mandatory",
-      "precision": 0.9278,
+      "precision": 0.75,
       "recall": 1.0,
-      "f1": 0.9626,
+      "f1": 0.8571,
       "support": 90
     },
     {
       "class_id": 41,
       "class_name": "End of no passing",
-      "precision": 0.8219,
+      "precision": 0.9836,
       "recall": 1.0,
-      "f1": 0.9023,
+      "f1": 0.9917,
       "support": 60
     },
     {
       "class_id": 42,
       "class_name": "End of no passing by vehicles over 3.5 t",
-      "precision": 1.0,
-      "recall": 0.8889,
-      "f1": 0.9412,
+      "precision": 0.9468,
+      "recall": 0.9889,
+      "f1": 0.9674,
       "support": 90
     }
   ]

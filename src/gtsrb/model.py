@@ -31,31 +31,45 @@ def build_augmentation(seed: int = SEED) -> keras.Sequential:
     )
 
 
-def _conv_block(x: tf.Tensor, filters: int, dropout: float) -> tf.Tensor:
-    x = layers.Conv2D(filters, 3, padding="same", use_bias=False)(x)
+def _conv_block(
+    x: tf.Tensor, filters: int, dropout: float, name: str = ""
+) -> tf.Tensor:
+    x = layers.Conv2D(
+        filters,
+        3,
+        padding="same",
+        use_bias=False,
+        name=f"{name}_conv1" if name else None,
+    )(x)
     x = layers.BatchNormalization()(x)
     x = layers.Activation("relu")(x)
-    x = layers.Conv2D(filters, 3, padding="same", use_bias=False)(x)
+    x = layers.Conv2D(
+        filters,
+        3,
+        padding="same",
+        use_bias=False,
+        name=f"{name}_conv2" if name else None,
+    )(x)
     x = layers.BatchNormalization()(x)
-    x = layers.Activation("relu")(x)
+    x = layers.Activation("relu", name=f"{name}_relu" if name else None)(x)
     x = layers.MaxPooling2D()(x)
     x = layers.Dropout(dropout)(x)
     return x
 
 
-def build_model(seed: int = SEED) -> keras.Model:
-    """Build the classifier. Input: raw uint8-range pixels (0-255), 32x32x3.
+def build_model(seed: int = SEED, image_size: int = IMAGE_SIZE) -> keras.Model:
+    """Build the classifier. Input: raw uint8-range pixels (0-255), NxNx3.
 
     Normalisation (rescaling to [0, 1]) is part of the model, so training,
     evaluation and single-image prediction all share identical preprocessing.
     """
     keras.utils.set_random_seed(seed)
-    inputs = keras.Input(shape=(IMAGE_SIZE, IMAGE_SIZE, 3), name="image")
+    inputs = keras.Input(shape=(image_size, image_size, 3), name="image")
     x = build_augmentation(seed)(inputs)
     x = layers.Rescaling(1.0 / 255.0)(x)
-    x = _conv_block(x, 32, dropout=0.10)
-    x = _conv_block(x, 64, dropout=0.15)
-    x = _conv_block(x, 128, dropout=0.20)
+    x = _conv_block(x, 32, dropout=0.10, name="block1")
+    x = _conv_block(x, 64, dropout=0.15, name="block2")
+    x = _conv_block(x, 128, dropout=0.20, name="block3")
     x = layers.GlobalAveragePooling2D()(x)
     x = layers.Dense(128, activation="relu")(x)
     x = layers.Dropout(0.30)(x)

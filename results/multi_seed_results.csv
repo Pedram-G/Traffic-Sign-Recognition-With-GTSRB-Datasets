@@ -1,0 +1,4 @@
+seed,image_size,validation_accuracy,test_accuracy,test_macro_f1,epochs_run,training_seconds
+42,32,0.9977,0.9771,0.9654,25,2631.1
+1,32,0.9972,0.9823,0.9764,25,2588.6
+7,32,0.9885,0.9744,0.9557,25,2728.0
