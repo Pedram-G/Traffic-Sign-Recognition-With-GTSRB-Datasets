@@ -10,19 +10,22 @@ from PIL import Image
 from tensorflow import keras
 
 from gtsrb.classes import class_name
-from gtsrb.data import IMAGE_SIZE
+
+MAIN_IMAGE_SIZE = 48  # shipped model input (v1.2.0)
 
 DEFAULT_MODEL = Path("results/best_model.keras")
 
 
 def load_image_for_prediction(path: Path) -> np.ndarray:
-    """Load an image as a (1, 32, 32, 3) uint8-range array.
+    """Load an image as a (1, 48, 48, 3) uint8-range array.
 
     The model contains its own rescaling layer, so pixels stay in 0-255,
     exactly as during training.
     """
     with Image.open(path) as img:
-        resized = img.convert("RGB").resize((IMAGE_SIZE, IMAGE_SIZE), Image.BILINEAR)
+        resized = img.convert("RGB").resize(
+            (MAIN_IMAGE_SIZE, MAIN_IMAGE_SIZE), Image.BILINEAR
+        )
         array = np.asarray(resized, dtype=np.float32)
     return array[np.newaxis, ...]
 

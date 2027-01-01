@@ -80,5 +80,23 @@
     "file": "results/best_model.onnx",
     "parity_sample_images": 64,
     "max_abs_probability_diff": 5.364418029785156e-07
+  },
+  "shipped_model": {
+    "file": "results/best_model.keras",
+    "image_size": 48,
+    "seed": 42,
+    "test_accuracy": 0.9858,
+    "validation_accuracy": 0.995,
+    "note": "48x48 run promoted to main model in v1.2.0; 32x32 multi-seed kept as variance estimate"
+  },
+  "transfer_mobilenet": {
+    "test_accuracy": 0.7528,
+    "macro_f1": 0.6699,
+    "file": "results/transfer_mobilenet.json"
+  },
+  "real_photo_check": {
+    "n_photos": 3,
+    "n_correct": 3,
+    "file": "results/real_photo_check.json"
   }
 }

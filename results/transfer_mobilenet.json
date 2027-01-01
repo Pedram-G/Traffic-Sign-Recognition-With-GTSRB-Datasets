@@ -1,0 +1,23 @@
+{
+  "model": "MobileNetV2 (ImageNet, frozen backbone) + MLP head",
+  "image_size": 96,
+  "seed": 42,
+  "split": "track-aware 90/10, same indices as CNN seed 42",
+  "train_partition": 35219,
+  "validation_partition": 3990,
+  "backbone_parameters": 2257984,
+  "head_parameters": 169515,
+  "epochs_run": 30,
+  "feature_extraction_seconds": 138.3,
+  "head_training_seconds": 64.5,
+  "validation": {
+    "loss": 1.1648,
+    "accuracy": 0.7589
+  },
+  "test": {
+    "loss": 1.1624,
+    "accuracy": 0.7528,
+    "macro_f1": 0.6699
+  },
+  "note": "Frozen features, no augmentation, no fine-tuning; single seed. Compared with the from-scratch CNN in README."
+}

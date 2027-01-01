@@ -1,0 +1,91 @@
+{
+  "model": "results/best_model.keras",
+  "image_size": 48,
+  "preprocessing": "largest centred square crop, resized; photos downloaded at run time, not committed",
+  "n_photos": 3,
+  "n_correct": 3,
+  "photos": [
+    {
+      "name": "stop",
+      "expected_class": 14,
+      "expected_name": "Stop",
+      "predicted_class": 14,
+      "predicted_name": "Stop",
+      "correct": true,
+      "top3": [
+        {
+          "class": 14,
+          "name": "Stop",
+          "probability": 0.8927
+        },
+        {
+          "class": 17,
+          "name": "No entry",
+          "probability": 0.0169
+        },
+        {
+          "class": 33,
+          "name": "Turn right ahead",
+          "probability": 0.0076
+        }
+      ],
+      "source_page": "https://www.blitzeranwalt.com/blog/keine-entlastung-bei-geschwindigkeitsueberschreitung-trotz-verwirrender-beschilderung/",
+      "image_url": "https://www.blitzeranwalt.com/wp-content/uploads/2025/01/panel-1596587_1920.jpg"
+    },
+    {
+      "name": "speed_limit_30",
+      "expected_class": 1,
+      "expected_name": "Speed limit (30 km/h)",
+      "predicted_class": 1,
+      "predicted_name": "Speed limit (30 km/h)",
+      "correct": true,
+      "top3": [
+        {
+          "class": 1,
+          "name": "Speed limit (30 km/h)",
+          "probability": 0.9507
+        },
+        {
+          "class": 13,
+          "name": "Yield",
+          "probability": 0.006
+        },
+        {
+          "class": 0,
+          "name": "Speed limit (20 km/h)",
+          "probability": 0.0035
+        }
+      ],
+      "source_page": "https://www.weka.de/ordnungsamt-gewerbeamt/schulwege-wer-darf-tempo-30-beantragen/",
+      "image_url": "https://www.weka.de/wp-content/uploads/2026/04/Tempo30_Uwe-Schmidt-1312x520.jpg.webp"
+    },
+    {
+      "name": "no_vehicles",
+      "expected_class": 15,
+      "expected_name": "No vehicles",
+      "predicted_class": 15,
+      "predicted_name": "No vehicles",
+      "correct": true,
+      "top3": [
+        {
+          "class": 15,
+          "name": "No vehicles",
+          "probability": 0.9564
+        },
+        {
+          "class": 13,
+          "name": "Yield",
+          "probability": 0.0032
+        },
+        {
+          "class": 8,
+          "name": "Speed limit (120 km/h)",
+          "probability": 0.0031
+        }
+      ],
+      "source_page": "https://www.rangsdorf.de/news/1/654037/nachrichten/sperrung-der-kienitzer-stra",
+      "image_url": "https://fotos.verwaltungsportal.de/news/6/5/4/0/3/7/gross/142473218.jpg"
+    }
+  ],
+  "note": "Qualitative sanity check on three street photographs, not a benchmark."
+}

@@ -50,6 +50,6 @@ def test_predict_preprocessing(tmp_path):
     path = tmp_path / "sign.png"
     Image.new("RGB", (64, 48), color=(200, 30, 30)).save(path)
     array = load_image_for_prediction(path)
-    assert array.shape == (1, 32, 32, 3)
+    assert array.shape == (1, 48, 48, 3)
     assert array.dtype == np.float32
     assert array.max() <= 255.0  # model rescales internally
