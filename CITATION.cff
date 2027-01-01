@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
 title: "Traffic Sign Recognition on GTSRB"
-version: 1.1.0
+version: 1.2.0
 date-released: 2026-12-30
 authors:
   - family-names: Ghiasvand

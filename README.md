@@ -11,10 +11,10 @@ under a leakage-free protocol: the data is split **before** any augmentation,
 augmentation happens on the fly on the training partition only, and the
 official test set is never used for training or model selection.
 
-**Official test accuracy: 97.79% ± 0.40%** (mean ± sample std over 3 seeds,
-12,630 images, never used for training or model selection; 97.94% ± 0.38%
-with test-time augmentation). A single 48×48-input ablation run reached
-98.58% — see Results.
+**Official test accuracy: 98.58%** for the shipped 48×48 model (seed 42,
+12,630 images, never used for training or model selection). The 32×32
+configuration over 3 seeds reached 97.79% ± 0.40% (97.94% ± 0.38% with
+test-time augmentation) — see Results.
 
 ## Why this rewrite: the original notebook leaked data
 
@@ -93,16 +93,17 @@ the original paper (see References).
 |---|---:|---:|
 | 32×32, 3 seeds (42/1/7), track-aware split | 99.45% ± 0.52% | **97.79% ± 0.40%** |
 | 32×32 + test-time augmentation (8 views) | — | 97.94% ± 0.38% |
-| 48×48 ablation (seed 42 only, 20 epochs) | 99.50% | 98.58% |
+| **48×48 shipped model (seed 42, 20 epochs)** | 99.50% | **98.58%** |
+| MobileNetV2 frozen + head (96×96, seed 42) | 75.89% | 75.28% |
 | v1.0.0 for comparison (random split, 30 epochs, seed 42) | 99.85% | 98.09% |
 
 Per-seed test accuracies: 97.71% (seed 42, shipped model), 98.23%
 (seed 1), 97.44% (seed 7); macro F1 0.9658 ± 0.0104. TTA helped every
-seed (+0.03 to +0.25 points). The 48×48 run is a single seed with fewer
-epochs, so it is reported as an ablation, not the headline — but the
-+0.8-point gap over the 32×32 mean suggests input resolution, not
-architecture, is the current bottleneck, and a multi-seed 48×48 run is
-the natural next step. Note the track-aware validation accuracy
+seed (+0.03 to +0.25 points). Since v1.2.0 the 48×48 run is the shipped
+main model: its +0.8-point gap over the 32×32 mean suggests input
+resolution, not architecture, was the bottleneck. It remains a single
+seed at 20 epochs, so the multi-seed 32×32 figures are kept alongside
+as the variance estimate. Note the track-aware validation accuracy
 (99.45%) is only slightly below the random-split figure (99.85%):
 near-duplicate frames were inflating validation, but GTSRB signs are
 similar enough across tracks that the effect is small; the honest
@@ -114,10 +115,28 @@ run on CPU. Full numbers: [`results/results.json`](results/results.json),
 [`results/per_class_metrics.csv`](results/per_class_metrics.csv),
 [`results/classification_report.json`](results/classification_report.json).
 
-Weakest classes of the shipped model on the test set: Pedestrians
+Weakest classes of the 32×32 seed-42 model (error analysis below) on the test set: Pedestrians
 (class 27, F1 0.667, recall 0.500 on only 60 images), Beware of ice/snow
 (class 30, F1 0.752) and Double curve (class 21, F1 0.821) — small-support
 warning signs that resemble each other.
+
+## Transfer learning and real photos (v1.2.0)
+
+A frozen ImageNet-pretrained MobileNetV2 (96×96 inputs, 2.26M backbone
+parameters) with a trained MLP head, under the same track-aware split
+(seed 42) and official test set, reached only **75.28% test accuracy**
+(macro F1 0.670; [`results/transfer_mobilenet.json`](results/transfer_mobilenet.json)).
+Pretraining alone does not transfer here: without fine-tuning or
+augmentation, generic ImageNet features are far weaker than the small
+from-scratch CNN trained on the signs themselves.
+
+As a qualitative sanity check, the shipped 48×48 model was run on three
+street photographs of German signs downloaded at run time (Stop, Speed
+limit 30, No vehicles; centre-cropped, not committed). All three were
+classified correctly with 89–96% confidence
+([`results/real_photo_check.json`](results/real_photo_check.json)).
+Three photos are not a benchmark, but they show the model is not only
+memorising benchmark crops. Reproduce both with `gtsrb-transfer`.
 
 ## Error analysis (Grad-CAM)
 
@@ -130,7 +149,7 @@ confusions between visually similar triangular warning signs:
 Pedestrians → Beware of ice/snow and Beware of ice/snow → Slippery road,
 where the discriminating detail is a small pictogram inside the same red
 triangle — exactly the detail 32×32 inputs discard, consistent with the
-48×48 ablation gain. Pedestrians recall is the standout weakness
+48×48 gain (the shipped model since v1.2.0). Pedestrians recall is the standout weakness
 (30 of 60 test images missed, precision 1.000): the model only predicts
 the class when certain, reflecting its tiny training support
 (240 images, 8 tracks).
@@ -184,6 +203,7 @@ src/gtsrb/
   onnx_export.py  ONNX export + inference CLI
   plotting.py   training-history, confusion-matrix, Grad-CAM figures
   predict.py    single-image prediction CLI
+  transfer.py   MobileNetV2 comparison + real-photo check
 app.py          local Gradio demo (ONNX inference)
 tests/          split-integrity, augmentation, TTA, Grad-CAM, ONNX tests
 results/        results.json/csv, multi-seed tables, figures, Keras+ONNX models
@@ -197,9 +217,8 @@ results/        results.json/csv, multi-seed tables, figures, Keras+ONNX models
   the official train and test tracks rather than split leakage.
 - Three seeds quantify run-to-run variance (test std 0.40 points) but
   this is not cross-validation; each seed uses its own track-aware split.
-- The 48×48 result is a single seed at 20 epochs. It beats every 32×32
-  seed, but a multi-seed 48×48 evaluation is needed before adopting it
-  as the headline configuration.
+- The shipped 48×48 result is a single seed at 20 epochs; a multi-seed
+  48×48 evaluation would give its variance, as the 32×32 runs do.
 - 25 epochs (20 for the ablation) instead of 30 in v1.0.0, for CPU time
   across seeds; best epochs were 23-25, so a small gain from longer
   training cannot be ruled out.

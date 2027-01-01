@@ -114,3 +114,13 @@ def test_onnx_export_parity(tmp_path):
     onnx_probabilities = onnx_predict_probabilities(onnx_path, images)
     assert onnx_probabilities.shape == keras_probabilities.shape
     assert np.max(np.abs(keras_probabilities - onnx_probabilities)) < 1e-4
+
+
+def test_centre_crop_square():
+    from PIL import Image
+
+    from gtsrb.transfer import centre_crop_square
+
+    image = Image.new("RGB", (200, 100), (255, 0, 0))
+    cropped = centre_crop_square(image)
+    assert cropped.size == (100, 100)

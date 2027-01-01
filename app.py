@@ -18,7 +18,7 @@ from PIL import Image
 from gtsrb.classes import class_name
 from gtsrb.onnx_export import DEFAULT_ONNX_MODEL, onnx_predict_probabilities
 
-IMAGE_SIZE = 32
+IMAGE_SIZE = 48
 
 
 def classify(image: Image.Image | None) -> dict[str, float]:

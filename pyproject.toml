@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "gtsrb-traffic-sign-recognition"
-version = "1.1.0"
+version = "1.2.0"
 description = "Leakage-free CNN traffic-sign recognition on the official GTSRB benchmark: track-aware split before augmentation, on-the-fly augmentation, official test set never used for training or model selection."
 authors = [{ name = "Pedram Ghiasvand" }]
 keywords = ["gtsrb", "traffic-sign-recognition", "cnn", "tensorflow", "keras", "data-leakage", "grad-cam", "onnx", "reproducibility"]
@@ -53,6 +53,7 @@ gtsrb-download = "gtsrb.data:main"
 gtsrb-train = "gtsrb.train:main"
 gtsrb-predict = "gtsrb.predict:main"
 gtsrb-predict-onnx = "gtsrb.onnx_export:main"
+gtsrb-transfer = "gtsrb.transfer:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
